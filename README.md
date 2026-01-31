@@ -43,8 +43,6 @@ An AI-powered chatbot that answers questions **ONLY** from teacher-uploaded note
 
 ### Step 2: Set Up Python Environment
 ```bash
-# Navigate to project directory
-cd college_rag_chatbot
 
 # Create virtual environment
 python -m venv venv
