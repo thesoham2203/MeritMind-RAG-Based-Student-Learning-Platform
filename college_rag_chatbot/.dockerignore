@@ -1,0 +1,55 @@
+# Git and version control
+.git
+.gitignore
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Test and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Build artifacts
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Local development
+*.log
+*.sqlite
+db.sqlite
+
+# Documentation
+*.md
+!README.md
+docs/
+
+# Data (will be mounted as volume)
+data/
+vectorstore/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore

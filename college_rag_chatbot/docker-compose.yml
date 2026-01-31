@@ -1,0 +1,62 @@
+# College RAG Chatbot - Docker Compose
+# Orchestrates the app and Ollama containers
+
+services:
+  # Main application
+  app:
+    build: .
+    container_name: college-rag-app
+    ports:
+      - "8000:8000"
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - DISABLE_MODEL_SOURCE_CHECK=True
+    volumes:
+      # Persist uploaded PDFs
+      - ./data:/app/data
+      # Persist FAISS vector indexes
+      - ./vectorstore:/app/vectorstore
+      # Persist SQLite database
+      - ./backend/db.sqlite:/app/backend/db.sqlite
+      # Cache PaddleOCR models (speeds up subsequent runs)
+      - paddleocr-cache:/root/.paddlex
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - rag-network
+
+  # Ollama LLM Server
+  ollama:
+    image: ollama/ollama:latest
+    container_name: college-rag-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      # Persist Ollama models
+      - ollama-models:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:11434/" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - rag-network
+
+# Named volumes for data persistence
+volumes:
+  ollama-models:
+    name: college-rag-ollama-models
+  paddleocr-cache:
+    name: college-rag-paddleocr-cache
+
+# Custom network for container communication
+networks:
+  rag-network:
+    name: college-rag-network
+    driver: bridge

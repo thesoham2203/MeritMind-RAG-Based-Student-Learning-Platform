@@ -1,0 +1,32 @@
+# College RAG Chatbot - Dependencies
+# Offline, CPU-only exam-oriented chatbot
+
+# Web Framework
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+
+# Database & Auth
+passlib[bcrypt]
+
+# PDF Processing
+pymupdf
+pdfplumber
+
+# OCR (install paddlepaddle first, then paddleocr)
+# Note: For Windows, you may need: pip install paddlepaddle paddleocr
+paddlepaddle
+paddleocr
+
+# Embeddings & Vector Store
+faiss-cpu
+sentence-transformers
+
+# LLM Integration
+ollama
+
+# Utilities
+numpy
+Pillow
+aiofiles

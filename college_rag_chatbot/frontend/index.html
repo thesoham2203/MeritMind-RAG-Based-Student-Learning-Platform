@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-font-size="medium">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#1A237E">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="RAG Chatbot">
+    <title>College RAG Chatbot - Academic Study Assistant</title>
+    <meta name="description"
+        content="Offline, exam-oriented academic assistant for diploma engineering students. Get structured, exam-focused answers from your syllabus notes.">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/static/manifest.json">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/static/assets/icon.png">
+    <link rel="apple-touch-icon" href="/static/assets/icon.png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+
+<body>
+    <!-- Skip Link for Accessibility -->
+    <a href="#chatMessages" class="skip-link">Skip to main content</a>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">RC</div>
+                <h1>College RAG Chatbot</h1>
+            </div>
+            <div class="header-actions">
+                <!-- Status Badge -->
+                <span class="status-badge" id="statusBadge" role="status" aria-live="polite">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Checking...</span>
+                </span>
+
+                <!-- Settings Panel -->
+                <div class="settings-panel" style="position: relative;">
+                    <!-- Theme Toggle -->
+                    <button class="settings-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle Theme">
+                        <span id="themeIcon">◐</span>
+                    </button>
+
+                    <!-- Font Size -->
+                    <button class="settings-btn" id="fontSizeBtn" aria-label="Font size settings" title="Font Size">
+                        <span>Aa</span>
+                    </button>
+
+                    <!-- Font Size Dropdown -->
+                    <div class="settings-dropdown" id="fontSizeDropdown">
+                        <div class="settings-group">
+                            <div class="settings-label">Font Size</div>
+                            <div class="settings-options">
+                                <button class="settings-option" data-size="small">S</button>
+                                <button class="settings-option active" data-size="medium">M</button>
+                                <button class="settings-option" data-size="large">L</button>
+                                <button class="settings-option" data-size="x-large">XL</button>
+                            </div>
+                        </div>
+                        <div class="settings-group">
+                            <div class="settings-label">Theme</div>
+                            <div class="settings-options">
+                                <button class="settings-option" data-theme="light" title="Light">Light</button>
+                                <button class="settings-option active" data-theme="dark" title="Dark">Dark</button>
+                                <button class="settings-option" data-theme="high-contrast"
+                                    title="High Contrast">HC</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bookmarks -->
+                    <button class="settings-btn" id="bookmarksBtn" aria-label="View bookmarks" title="Saved Answers">
+                        <span>☆</span>
+                    </button>
+                </div>
+
+                <!-- Admin Toggle -->
+                <button class="btn btn-outline" id="adminToggle">
+                    <span id="adminBtnText">Admin</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Admin Panel (Hidden by default) -->
+            <section class="admin-panel" id="adminPanel" style="display: none;" aria-label="Admin Panel">
+                <!-- Login Form -->
+                <div class="login-card" id="loginCard">
+                    <h2>Admin Login</h2>
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <input type="text" id="username" placeholder="Enter username" required
+                                autocomplete="username">
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" placeholder="Enter password" required
+                                autocomplete="current-password">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+                    </form>
+                    <p class="login-hint">Default credentials: admin / admin123</p>
+                </div>
+
+                <!-- Admin Dashboard (Hidden until logged in) -->
+                <div class="admin-dashboard" id="adminDashboard" style="display: none;">
+                    <div class="dashboard-header">
+                        <h2>Dashboard</h2>
+                        <button class="btn btn-secondary btn-sm" id="logoutBtn">Sign Out</button>
+                    </div>
+
+                    <!-- Analytics Section -->
+                    <div class="card">
+                        <h3><span class="icon">◈</span> Analytics Overview</h3>
+                        <div class="analytics-grid" id="analyticsGrid">
+                            <div class="analytics-card">
+                                <div class="analytics-value" id="totalQuestions">0</div>
+                                <div class="analytics-label">Questions Asked</div>
+                            </div>
+                            <div class="analytics-card">
+                                <div class="analytics-value" id="totalSubjects">0</div>
+                                <div class="analytics-label">Subjects</div>
+                            </div>
+                            <div class="analytics-card">
+                                <div class="analytics-value" id="totalDocs">0</div>
+                                <div class="analytics-label">Documents</div>
+                            </div>
+                            <div class="analytics-card">
+                                <div class="analytics-value" id="totalChunks">0</div>
+                                <div class="analytics-label">Indexed Chunks</div>
+                            </div>
+                        </div>
+
+                        <!-- Popular Topics -->
+                        <div class="popular-topics">
+                            <h4
+                                style="margin-bottom: var(--space-md); font-size: var(--font-size-sm); font-weight: 600; color: var(--text-secondary);">
+                                Popular Topics</h4>
+                            <div id="popularTopics">
+                                <p class="empty-state">Loading analytics...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subject Management -->
+                    <div class="card">
+                        <h3><span class="icon">◈</span> Subject Management</h3>
+                        <div class="form-row">
+                            <input type="text" id="newSubjectName" placeholder="Subject name (e.g., DBMS)"
+                                aria-label="Subject name">
+                            <select id="newSubjectSemester" aria-label="Semester">
+                                <option value="1">Semester 1</option>
+                                <option value="2">Semester 2</option>
+                                <option value="3">Semester 3</option>
+                                <option value="4">Semester 4</option>
+                                <option value="5">Semester 5</option>
+                                <option value="6">Semester 6</option>
+                            </select>
+                            <input type="text" id="newSubjectDesc" placeholder="Description (optional)"
+                                aria-label="Subject description">
+                            <button class="btn btn-primary" id="createSubjectBtn">Create</button>
+                        </div>
+                        <div class="subjects-grid" id="subjectsGrid">
+                            <!-- Subjects will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- File Upload -->
+                    <div class="card">
+                        <h3><span class="icon">◈</span> Upload Notes</h3>
+                        <div class="form-group">
+                            <label for="uploadSubject">Select Subject</label>
+                            <select id="uploadSubject" aria-label="Select subject for upload">
+                                <option value="">-- Select Subject --</option>
+                            </select>
+                        </div>
+                        <div class="upload-zone" id="uploadZone" role="button" tabindex="0" aria-label="Upload area">
+                            <div class="upload-content">
+                                <div class="upload-icon">↑</div>
+                                <p>Drag & drop PDF files here or click to browse</p>
+                                <p class="upload-hint">Supports text-based and scanned PDFs</p>
+                                <input type="file" id="fileInput" accept=".pdf" multiple hidden aria-hidden="true">
+                            </div>
+                        </div>
+                        <div class="upload-progress" id="uploadProgress" style="display: none;" role="progressbar">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                            <p id="uploadStatus"
+                                style="font-size: var(--font-size-sm); color: var(--text-muted); margin-top: var(--space-sm);">
+                                Uploading...</p>
+                        </div>
+                    </div>
+
+                    <!-- Documents List -->
+                    <div class="card">
+                        <h3><span class="icon">◈</span> Uploaded Documents</h3>
+                        <div class="documents-list" id="documentsList">
+                            <p class="empty-state">Select a subject to view documents</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Student Interface -->
+            <section class="student-interface" id="studentInterface" aria-label="Chat Interface">
+                <div class="chat-container">
+                    <!-- Subject Selection -->
+                    <div class="subject-selector">
+                        <label for="semesterFilter">Semester:</label>
+                        <select id="semesterFilter" aria-label="Filter by semester">
+                            <option value="">All Semesters</option>
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                            <option value="3">Semester 3</option>
+                            <option value="4">Semester 4</option>
+                            <option value="5">Semester 5</option>
+                            <option value="6">Semester 6</option>
+                        </select>
+                        <label for="subjectSelect">Subject:</label>
+                        <select id="subjectSelect" aria-label="Select a subject to study">
+                            <option value="">-- Select a subject --</option>
+                        </select>
+                        <div class="subject-info" id="subjectInfo" aria-live="polite"></div>
+                    </div>
+
+                    <!-- Chat Messages -->
+                    <div class="chat-messages" id="chatMessages" role="log" aria-live="polite"
+                        aria-label="Chat messages">
+                        <div class="welcome-message">
+                            <h2>Welcome to RAG Chatbot</h2>
+                            <p>Your exam-oriented study assistant that answers questions strictly from teacher-uploaded
+                                notes.</p>
+                            <div class="features-grid">
+                                <div class="feature-card">
+                                    <div class="feature-icon">✓</div>
+                                    <h4>Syllabus-Strict</h4>
+                                    <p>Answers only from your notes</p>
+                                </div>
+                                <div class="feature-card">
+                                    <div class="feature-icon">◎</div>
+                                    <h4>Exam-Focused</h4>
+                                    <p>Key points highlighted</p>
+                                </div>
+                                <div class="feature-card">
+                                    <div class="feature-icon">★</div>
+                                    <h4>Exam Tips</h4>
+                                    <p>How to score full marks</p>
+                                </div>
+                                <div class="feature-card">
+                                    <div class="feature-icon">◉</div>
+                                    <h4>100% Offline</h4>
+                                    <p>Works without internet</p>
+                                </div>
+                            </div>
+                            <p class="get-started">Select a subject above to get started</p>
+                        </div>
+                    </div>
+
+                    <!-- Question Input -->
+                    <div class="chat-input-container">
+                        <form id="questionForm">
+                            <div class="input-wrapper">
+                                <textarea id="questionInput" placeholder="Ask a question from your notes..." rows="2"
+                                    disabled aria-label="Type your question here"></textarea>
+                                <button type="submit" class="btn btn-primary send-btn" id="sendBtn" disabled
+                                    aria-label="Send question">
+                                    <span class="btn-text">Send</span>
+                                    <span class="btn-loading" style="display: none;">...</span>
+                                </button>
+                            </div>
+                        </form>
+                        <p class="input-hint">Press Enter to send, Shift+Enter for new line</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>College RAG Chatbot v2.0 — Exam-Oriented Study Assistant</p>
+        </footer>
+    </div>
+
+    <!-- Bookmarks Panel -->
+    <div class="bookmarks-panel" id="bookmarksPanel" aria-label="Saved answers">
+        <div class="bookmarks-header">
+            <h3>Saved Answers</h3>
+            <button class="btn btn-ghost btn-icon" id="closeBookmarks" aria-label="Close"
+                style="color: white;">✕</button>
+        </div>
+        <div class="bookmarks-list" id="bookmarksList">
+            <p class="empty-state">No saved answers yet. Click the star icon on any answer to save it.</p>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Copy Notification -->
+    <div class="copy-notification" id="copyNotification" role="alert" aria-live="assertive">
+        Copied to clipboard
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <!-- Scripts -->
+    <script src="/static/app.js"></script>
+
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/static/sw.js')
+                    .then(reg => console.log('SW registered'))
+                    .catch(err => console.log('SW registration failed'));
+            });
+        }
+    </script>
+</body>
+
+</html>
